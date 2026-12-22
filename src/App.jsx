@@ -16,7 +16,7 @@ import PostModal from './components/PostModal'
 
 const EMAIL = 'mukeshsahnp18@gmail.com'
 const GITHUB = 'https://github.com/mukeshsah18'
-const LINKEDIN = 'https://www.linkedin.com/in/mukeshsah18/'
+const LINKEDIN = 'https://www.linkedin.com/in/mukeshsahnp18/'
 const FACEBOOK = 'https://www.facebook.com/mukesh.kumar.sah.01'
 const WHATSAPP = 'https://wa.me/9779828799438'
 // Paste your Formspree (or similar) endpoint here, e.g. 'https://formspree.io/f/abcd1234'.
@@ -63,11 +63,11 @@ const roles = ['Computer Enigneering Student','Web Developer', 'Learnenr']
 
 const heroStats = [['2027', 'Graduating'], ['B.E.', 'Computer Engineering'], ['AI', 'Final-year focus'], ['React', 'Main stack']]
 
-const focus = [
-  ['Web Development', 'Responsive, clean interfaces built with React and modern JavaScript.'],
-  ['AI & Machine Learning', 'Learning how intelligent systems work and applying them to real problems.'],
-  ['Speech Recognition', 'Audio feature extraction and speech-to-text for my final-year project.'],
-]
+// const focus = [
+//   ['Web Development', 'Responsive, clean interfaces built with React and modern JavaScript.'],
+//   ['AI & Machine Learning', 'Learning how intelligent systems work and applying them to real problems.'],
+//   ['Speech Recognition', 'Audio feature extraction and speech-to-text for my final-year project.'],
+// ]
 
 const stack = {
   Languages: [[SiJavascript, 'JavaScript'], [SiTypescript, 'TypeScript'], [FaPython, 'Python'], [FaJava, 'Java'], [SiCplusplus, 'C / C++'], [FaHtml5, 'HTML5'], [FaCss3Alt, 'CSS3']],
