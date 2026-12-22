@@ -200,7 +200,7 @@ export default function App() {
           <div className="wrap">
             <div className="hero-t">
               <h1><small>Hello!</small>I'm Mukesh Kumar Sah</h1>
-              <p className="role">I'm into <Typewriter words={roles} /></p>
+              <p className="role">I'm <Typewriter words={roles} /></p>
               <p>I'm a computer engineering student who builds responsive web applications and explores AI, with a focus on speech recognition for online exam proctoring.</p>
               <div className="cta">
                 <a href="#projects" className="btn">See my projects <span className="ar"><ArrowRight size={16} /></span></a>
