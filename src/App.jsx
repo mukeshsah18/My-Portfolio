@@ -63,11 +63,11 @@ const roles = ['Computer Enigneering Student','Web Developer', 'Learnenr']
 
 const heroStats = [['2027', 'Graduating'], ['B.E.', 'Computer Engineering'], ['AI', 'Final-year focus'], ['React', 'Main stack']]
 
-// const focus = [
-//   ['Web Development', 'Responsive, clean interfaces built with React and modern JavaScript.'],
-//   ['AI & Machine Learning', 'Learning how intelligent systems work and applying them to real problems.'],
-//   ['Speech Recognition', 'Audio feature extraction and speech-to-text for my final-year project.'],
-// ]
+const focus = [
+  ['Web Development', 'Responsive, clean interfaces built with React and modern JavaScript.'],
+  ['AI & Machine Learning', 'Learning how intelligent systems work and applying them to real problems.'],
+  ['Speech Recognition', 'Audio feature extraction and speech-to-text for my final-year project.'],
+]
 
 const stack = {
   Languages: [[SiJavascript, 'JavaScript'], [SiTypescript, 'TypeScript'], [FaPython, 'Python'], [FaJava, 'Java'], [SiCplusplus, 'C / C++'], [FaHtml5, 'HTML5'], [FaCss3Alt, 'CSS3']],
@@ -220,11 +220,11 @@ export default function App() {
 
         <div className="band">
           <div className="wrap">
-            {/* <div className="cards3">
+            <div className="cards3">
               {focus.map(([t, d]) => (
                 <article className="c3" key={t}><h3>{t} <ArrowRight size={18} /></h3><p>{d}</p></article>
               ))}
-            </div> */}
+            </div>
             <p className="statement">I build <span>clean web interfaces</span>, study <span>AI</span> and learn by shipping real projects. Here is what I have made so far.</p>
           </div>
         </div>
@@ -383,10 +383,10 @@ export default function App() {
             <h4>Explore</h4>
             <ul>{links.map(([l, h]) => <li key={l}><a href={h}>{l}</a></li>)}</ul>
           </div>
-          {/* <div>
+          <div>
             <h4>Focus</h4>
             <ul><li>Web development</li><li>AI & ML</li><li>Speech recognition</li><li>Software engineering</li></ul>
-          </div> */}
+          </div>
           <div>
             <h4>Connect</h4>
             <ul>
