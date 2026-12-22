@@ -8,13 +8,13 @@ import {
   FaHtml5, FaCss3Alt, FaJava, FaGitAlt,
 } from 'react-icons/fa'
 import { SiTypescript, SiJavascript, SiPostgresql, SiSupabase, SiCplusplus } from 'react-icons/si'
-import profileImage from './assets/profile.webp'
+import profileImage from './assets/profile.png'
 import resume from './assets/resume.pdf'
 import Typewriter from './components/Typewriter'
 const ResumeModal = lazy(() => import('./components/ResumeModal'))
 import PostModal from './components/PostModal'
 
-const EMAIL = 'mksnp52@gmail.com'
+const EMAIL = 'mukeshsahnp18@gmail.com'
 const GITHUB = 'https://github.com/mukeshsah18'
 const LINKEDIN = 'https://www.linkedin.com/in/mukeshsah18/'
 const FACEBOOK = 'https://www.facebook.com/mukesh.kumar.sah.01'
@@ -59,7 +59,7 @@ const posts = [
   },
 ]
 
-const roles = ['Web Development', 'Artificial Intelligence', 'Speech Recognition', 'Machine Learning']
+const roles = ['Computer Enigneering Student','Web Developer', 'Learnenr']
 
 const heroStats = [['2027', 'Graduating'], ['B.E.', 'Computer Engineering'], ['AI', 'Final-year focus'], ['React', 'Main stack']]
 
