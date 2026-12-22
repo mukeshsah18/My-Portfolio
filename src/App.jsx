@@ -220,11 +220,11 @@ export default function App() {
 
         <div className="band">
           <div className="wrap">
-            <div className="cards3">
+            {/* <div className="cards3">
               {focus.map(([t, d]) => (
                 <article className="c3" key={t}><h3>{t} <ArrowRight size={18} /></h3><p>{d}</p></article>
               ))}
-            </div>
+            </div> */}
             <p className="statement">I build <span>clean web interfaces</span>, study <span>AI</span> and learn by shipping real projects. Here is what I have made so far.</p>
           </div>
         </div>
