@@ -383,10 +383,10 @@ export default function App() {
             <h4>Explore</h4>
             <ul>{links.map(([l, h]) => <li key={l}><a href={h}>{l}</a></li>)}</ul>
           </div>
-          <div>
+          {/* <div>
             <h4>Focus</h4>
             <ul><li>Web development</li><li>AI & ML</li><li>Speech recognition</li><li>Software engineering</li></ul>
-          </div>
+          </div> */}
           <div>
             <h4>Connect</h4>
             <ul>
