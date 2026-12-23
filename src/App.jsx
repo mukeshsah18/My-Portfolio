@@ -1,3 +1,5 @@
+
+import Search from './components/Search'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   Menu, X, Copy, ArrowUp, ArrowUpRight, CircleCheck, Database, Sun, Moon, ArrowRight, Download, Mail, MapPin, Send, Check,
@@ -154,7 +156,13 @@ export default function App() {
   const copyBtn = (text) => (
     <button className="copybtn" onClick={() => copy(text)} aria-label={`Copy ${text}`}>{copied === text ? <Check size={14} /> : <Copy size={14} />}</button>
   )
-
+  const jump = (id) => () => { window.location.hash = ''; window.location.hash = id }
+  const searchItems = [
+    ...links.map(([title, h]) => ({ title, type: 'Section', words: '', go: jump(h) })),
+    ...projects.map((p) => ({ title: p.title, type: 'Project', words: `${p.text} ${p.tech.join(' ')}`, go: () => { setFilter('All'); jump('#projects')() } })),
+    ...posts.map((p) => ({ title: p.title, type: 'Article', words: `${p.tag} ${p.excerpt}`, go: () => setPost(p) })),
+    ...Object.entries(stack).flatMap(([group, list]) => list.map(([, title]) => ({ title, type: 'Skill', words: group, go: () => { setTab(group); jump('#skills')() } }))),
+  ].filter((x, i, all) => all.findIndex((y) => y.title === x.title && y.type === x.type) === i)
   const shownProjects = projects.filter((p) => filter === 'All' || p.type === filter)
   const shownPosts = posts.filter((p) => topic === 'All' || p.tag === topic)
   const tools = Object.entries(stack)
@@ -201,6 +209,7 @@ export default function App() {
             {links.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
           </nav>
           <div className="nav-r">
+            <Search items={searchItems} />
             <button className="round" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Switch color theme">
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
