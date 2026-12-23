@@ -1,16 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import {
-  Menu, X, ArrowRight, Download, Mail, MapPin, Send, Check,
-  GraduationCap, Code2, BrainCircuit, AudioLines, Globe, ExternalLink, Award, Eye, BookOpen,
+  Menu, X, Copy, ArrowUp, ArrowUpRight, CircleCheck, Database, Sun, Moon, ArrowRight, Download, Mail, MapPin, Send, Check,
+  Code2, BrainCircuit, AudioLines, Globe, ExternalLink, Award, Eye, BookOpen,
 } from 'lucide-react'
 import {
   FaGithub, FaLinkedin, FaWhatsapp, FaFacebook, FaReact, FaNodeJs, FaPython, FaDocker,
   FaHtml5, FaCss3Alt, FaJava, FaGitAlt,
 } from 'react-icons/fa'
 import { SiTypescript, SiJavascript, SiPostgresql, SiSupabase, SiCplusplus } from 'react-icons/si'
-import profileImage from './assets/profile.png'
+import profileImage from './assets/portrait.webp'
+import logo from './assets/logo.svg'
 import resume from './assets/resume.pdf'
-import Typewriter from './components/Typewriter'
+import qr from './assets/qr.svg'
 const ResumeModal = lazy(() => import('./components/ResumeModal'))
 import PostModal from './components/PostModal'
 
@@ -23,7 +24,7 @@ const WHATSAPP = 'https://wa.me/9779828799438'
 // While empty, the contact form falls back to opening the visitor's email app.
 const FORM_ENDPOINT = ''
 
-const links = [['Home', '#home'], ['About', '#about'], ['Skills', '#skills'], ['Projects', '#projects'], ['Blog', '#blog'], ['Journey', '#journey'], ['Contact', '#contact']]
+const links = [['Home', '#home'], ['About', '#about'], ['Focus', '#focus'], ['Projects', '#projects'], ['Stack', '#skills'], ['Articles', '#blog'], ['Journey', '#journey'], ['Contact', '#contact']]
 
 // Blog posts. These are starter articles: replace or add your own (title, tag, date, read time, excerpt, body paragraphs).
 const posts = [
@@ -59,14 +60,13 @@ const posts = [
   },
 ]
 
-const roles = ['Computer Enigneering Student','Web Developer', 'Learnenr']
-
-const heroStats = [['2027', 'Graduating'], ['B.E.', 'Computer Engineering'], ['AI', 'Final-year focus'], ['React', 'Main stack']]
+const tiles = [['Web', 'React · Node.js'], ['AI & ML', 'Python'], ['Speech', 'Librosa · MFCC'], ['Data', 'PostgreSQL · Supabase']]
 
 const focus = [
-  ['Web Development', 'Responsive, clean interfaces built with React and modern JavaScript.'],
-  ['AI & Machine Learning', 'Learning how intelligent systems work and applying them to real problems.'],
-  ['Speech Recognition', 'Audio feature extraction and speech-to-text for my final-year project.'],
+  { icon: Globe, title: 'Web development', tag: 'React · JavaScript', text: 'Responsive, clean interfaces built with React and modern JavaScript.', points: ['Reusable components', 'Mobile-friendly layouts', 'Accessible controls'], flow: ['UI', 'State', 'API'] },
+  { icon: BrainCircuit, title: 'AI & machine learning', tag: 'Python · ML', text: 'Learning how intelligent systems work and applying them to real problems.', points: ['Model fundamentals', 'Working with data', 'Multimodal ideas'], flow: ['Data', 'Model', 'Result'] },
+  { icon: AudioLines, title: 'Speech recognition', tag: 'Librosa · Audio', text: 'Audio feature extraction and speech-to-text for my final-year project.', points: ['Framing and MFCCs', 'Spectrogram features', 'Exam proctoring use'], flow: ['Audio', 'MFCC', 'Text'] },
+  { icon: Database, title: 'Backend & databases', tag: 'Node.js · PostgreSQL', text: 'Server code and data storage behind the web apps I build and study.', points: ['Node.js services', 'PostgreSQL and Supabase', 'Git and Docker tooling'], flow: ['Request', 'Server', 'Database'] },
 ]
 
 const stack = {
@@ -119,13 +119,22 @@ const certificates = []
 
 export default function App() {
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState('Languages')
-  const [j, setJ] = useState(0)
+  const [tab, setTab] = useState('All')
   const [status, setStatus] = useState('')
   const [resumeOpen, setResumeOpen] = useState(false)
   const [post, setPost] = useState(null)
   const [scrolled, setScrolled] = useState(false)
-  const cur = journey[j]
+  const [copied, setCopied] = useState('')
+  const [filter, setFilter] = useState('All')
+  const [topic, setTopic] = useState('All')
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('site-theme') || 'light' } catch { return 'light' }
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('site-theme', theme) } catch { /* storage blocked */ }
+  }, [theme])
 
   // scroll progress bar + nav shadow
   useEffect(() => {
@@ -141,23 +150,17 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // reveal-on-scroll
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const sel = '.band .c3, .statement, .about > *, .chk li, .tabs, .stk, .title, .jny, .thumbs, .collab > *, #projects .c3, #blog .c3, .fg > *'
-    const els = [...document.querySelectorAll(sel)]
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target) }
-      })
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
-    els.forEach((el, i) => {
-      el.classList.add('rv')
-      el.style.setProperty('--d', `${(i % 4) * 0.09}s`)
-      io.observe(el)
-    })
-    return () => io.disconnect()
-  }, [])
+  const copy = (text) => navigator.clipboard?.writeText(text).then(() => { setCopied(text); setTimeout(() => setCopied(''), 1500) })
+  const copyBtn = (text) => (
+    <button className="copybtn" onClick={() => copy(text)} aria-label={`Copy ${text}`}>{copied === text ? <Check size={14} /> : <Copy size={14} />}</button>
+  )
+
+  const shownProjects = projects.filter((p) => filter === 'All' || p.type === filter)
+  const shownPosts = posts.filter((p) => topic === 'All' || p.tag === topic)
+  const tools = Object.entries(stack)
+    .filter(([k]) => tab === 'All' || k === tab)
+    .flatMap(([k, list]) => list.map(([I, n]) => [I, n, k]))
+    .filter((x, i, all) => all.findIndex((y) => y[1] === x[1]) === i)
 
   const send = async (e) => {
     e.preventDefault()
@@ -175,102 +178,147 @@ export default function App() {
     } catch { setStatus('error') }
   }
 
+  const filters = (options, value, set) => (
+    <div className="filters">
+      {options.map((o) => <button key={o} aria-pressed={value === o} onClick={() => set(o)}>{o}</button>)}
+    </div>
+  )
+
+  const head = (kicker, title, text, extra) => (
+    <div className="head">
+      <div><small className="kicker">{kicker}</small><h2>{title}</h2></div>
+      <div className="aside"><p>{text}</p>{extra}</div>
+    </div>
+  )
+
   return (
     <>
       <div id="progress" aria-hidden="true" />
       <header className={`nav${scrolled ? ' scrolled' : ''}`}>
         <div className="wrap">
-          <a href="#home" className="logo">Mukesh</a>
+          <a href="#home" className="logo"><img src={logo} alt="" /><span>Mukesh<small>Computer engineering</small></span></a>
           <nav className={open ? 'open' : ''}>
             {links.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
           </nav>
           <div className="nav-r">
-            <button className="btn out plain nb" onClick={() => setResumeOpen(true)}><Eye size={14} /> Resume</button>
-            <a href={resume} download="Mukesh_Resume.pdf" className="btn out icon nb" aria-label="Download resume" title="Download resume"><Download size={14} /></a>
-            <a href="#contact" className="btn plain nb hide-sm">Get in touch</a>
-            <button className="menu" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
+            <button className="round" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Switch color theme">
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button className="btn sm" onClick={() => setResumeOpen(true)}><Eye size={14} /> Resume</button>
+            <a href="#contact" className="btn sm hide-sm">Contact me <ArrowUpRight size={14} /></a>
+            <button className="round menu" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
       </header>
 
-      <main id="top">
+      <main>
         <div id="home" className="hero">
           <div className="wrap">
-            <div className="hero-t">
-              <h1><small>Hello!</small>I'm Mukesh Kumar Sah</h1>
-              <p className="role">I'm <Typewriter words={roles} /></p>
-              <p>I'm a computer engineering student who builds responsive web applications and explores AI, with a focus on speech recognition for online exam proctoring.</p>
-              <div className="cta">
-                <a href="#projects" className="btn">See my projects <span className="ar"><ArrowRight size={16} /></span></a>
-                <button className="btn out plain" onClick={() => setResumeOpen(true)}><Eye size={16} /> View resume</button>
-              </div>
-              <p className="avail"><i /> Open to internships and junior roles</p>
-            </div>
-            <div className="hero-i">
-              <i className="deco d1" /><i className="deco d2" />
-              <div className="photo"><img src={profileImage} alt="Mukesh Kumar Sah" /></div>
-              <ul className="hstats">
-                {heroStats.map(([n, l]) => <li key={l}><strong>{n}</strong>{l}</li>)}
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="band">
-          <div className="wrap">
-            <div className="cards3">
-              {focus.map(([t, d]) => (
-                <article className="c3" key={t}><h3>{t} <ArrowRight size={18} /></h3><p>{d}</p></article>
-              ))}
-            </div>
-            <p className="statement">I build <span>clean web interfaces</span>, study <span>AI</span> and learn by shipping real projects. Here is what I have made so far.</p>
-          </div>
-        </div>
-
-        <section id="about" className="sec">
-          <div className="wrap about">
-            <img src={profileImage} alt="Mukesh Kumar Sah" />
             <div>
-              <small>HELLO THERE!</small>
-              <h2>About me</h2>
-              <ul className="chk">
-                {['Responsive web interfaces', 'Final-year AI proctoring project', 'Hands-on learning with real projects', 'Computer Engineering, IOE Purwanchal', 'Clear and honest communication', 'Always learning something new'].map((t) => (
-                  <li key={t}><Check size={18} /> {t}</li>
-                ))}
+              <h1>Building web apps and <em>AI &amp; speech</em> projects.</h1>
+              <p className="lead">I'm Mukesh, a computer engineering student. I build responsive web applications and explore AI, with a focus on speech recognition for online exam proctoring.</p>
+              <div className="cta">
+                <a href="#contact" className="btn">Get in touch <ArrowRight size={16} /></a>
+                <a href="#blog" className="btn out"><BookOpen size={16} /> Read my articles</a>
+              </div>
+              <ul className="tiles">
+                {tiles.map(([t, d]) => <li key={t}><CircleCheck size={16} /><div><strong>{t}</strong>{d}</div></li>)}
               </ul>
+            </div>
+            <div className="side">
+              <aside className="card access">
+                <div className="bar"><h3>Get direct access</h3><span className="badge">Open to internships</span></div>
+                <div className="row"><i><Mail size={17} /></i><a href={`mailto:${EMAIL}`}>{EMAIL}</a>{copyBtn(EMAIL)}</div>
+                <div className="row"><i><FaWhatsapp size={17} /></i><a href={WHATSAPP} target="_blank" rel="noreferrer">+977 9828799438</a>{copyBtn('+977 9828799438')}</div>
+                <div className="row"><i><FaGithub size={17} /></i><a href={GITHUB} target="_blank" rel="noreferrer">github.com/mukeshsah18</a>{copyBtn(GITHUB)}</div>
+                <div className="row"><i><FaLinkedin size={17} /></i><a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn profile</a>{copyBtn(LINKEDIN)}</div>
+                <div className="row"><i><MapPin size={17} /></i><span>Dharan, Nepal</span></div>
+              </aside>
+              <a className="banner" href={resume} download="Mukesh_Resume.pdf"><Download size={20} /><span><b>Download my resume</b>Education, skills and projects in one PDF.</span></a>
+            </div>
+          </div>
+        </div>
+
+        <section id="about" className="about-sec">
+          <div className="wrap">
+            <small className="kicker">About me</small>
+            <h2>Hello, I'm Mukesh</h2>
+            <div className="card about">
+              <img src={profileImage} alt="Mukesh" />
+              <div>
+                <p>I'm studying computer engineering at IOE Purwanchal Campus, graduating in 2027. I learn by building real projects and turning complex problems into simple interfaces.</p>
+                <ul className="chk">
+                  {['Responsive web interfaces', 'Final-year AI proctoring project', 'Hands-on learning', 'Clear and honest communication'].map((t) => (
+                    <li key={t}><CircleCheck size={16} /> {t}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="skills" className="sec" style={{ background: 'var(--mint2)' }}>
+        <section id="focus" className="sec white">
           <div className="wrap">
-            <div className="title"><h2>Technology stack</h2><p>I pick the right tool for the problem, and keep learning new ones.</p></div>
-            <div className="tabs" role="tablist">
-              {Object.keys(stack).map((k) => (
-                <button key={k} role="tab" aria-selected={tab === k} className="tab" onClick={() => setTab(k)}>{k}</button>
+            {head('01 / Focus areas', 'Four areas. One habit: keep building.', 'What I am putting my time into, from the interface down to the database.')}
+            <div className="grid two">
+              {focus.map(({ icon: I, ...f }) => (
+                <article className="card" key={f.title}>
+                  <div className="ctop"><i className="ibox"><I size={20} /></i><div><small>{f.tag}</small><h3>{f.title}</h3></div></div>
+                  <p>{f.text}</p>
+                  <ul className="points">{f.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                  <a className="btn sm end" href="#contact"><Mail size={14} /> Connect</a>
+                  <div className="flow">{f.flow.map((n) => <span key={n}>{n}</span>)}</div>
+                </article>
               ))}
             </div>
-            <ul className="stk" key={tab}>
-              {stack[tab].map(([I, n]) => <li key={n}><I />{n}</li>)}
-            </ul>
+          </div>
+        </section>
+
+        <section id="journey" className="sec white">
+          <div className="wrap">
+            {head('02 / Journey', 'My journey so far', 'Education and self-directed learning.')}
+            <ol className="grid two">
+              {journey.map((x) => (
+                <li className="card" key={x.title}>
+                  <small className="tag">{x.date}</small>
+                  <h3>{x.title}</h3>
+                  <b>{x.place}</b>
+                  <p>{x.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="blog" className="sec">
+          <div className="wrap">
+            {head('03 / Articles & notes', 'Writing from my desk', 'Short notes on AI, speech recognition and web development.', filters(['All', ...new Set(posts.map((p) => p.tag))], topic, setTopic))}
+            <div className="grid two">
+              {shownPosts.map((p, i) => (
+                <article className={`card${i === 0 ? ' feature' : ''}`} key={p.title}>
+                  <div className="bar"><span className="badge">{p.tag}</span><small>{p.read} read</small></div>
+                  <h3>{p.title}</h3>
+                  <p>{p.excerpt}</p>
+                  <button className="rlink" onClick={() => setPost(p)}>Read article <ArrowRight size={14} /></button>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
         <section id="projects" className="sec">
           <div className="wrap">
-            <div className="title"><h2>Projects</h2><p>A mix of finished work and ideas still in progress.</p></div>
-            <div className="cards3" style={{ marginTop: 0 }}>
-              {projects.map(({ icon: I, ...pr }) => (
-                <article className="c3 proj" key={pr.title}>
-                  <div className="shot">
-                    {pr.image ? <img src={pr.image} alt={`${pr.title} screenshot`} /> : <I size={40} />}
-                  </div>
-                  <small className="ptype">{pr.type}{pr.status ? ` · ${pr.status}` : ''}</small>
+            {head('04 / Projects', 'What I am building', 'A mix of finished work and ideas still in progress.', filters(['All', ...projects.map((p) => p.type)], filter, setFilter))}
+            <div className="grid">
+              {shownProjects.map(({ icon: I, ...pr }) => (
+                <article className="card proj" key={pr.title}>
+                  {pr.image && <img className="shot" src={pr.image} alt={`${pr.title} screenshot`} />}
+                  <div className="bar"><i className="ibox"><I size={20} /></i><span className="badge">{pr.type}{pr.status ? `, ${pr.status.toLowerCase()}` : ''}</span></div>
                   <h3>{pr.title}</h3>
                   <p>{pr.text}</p>
-                  <p className="ptech">{pr.tech.join(' · ')}</p>
+                  <ul className="chips">{pr.tech.map((t) => <li key={t}>{t}</li>)}</ul>
                   {(pr.github || pr.demo) && (
                     <div className="plinks">
                       {pr.github && <a href={pr.github} target="_blank" rel="noreferrer"><FaGithub /> Code</a>}
@@ -281,57 +329,30 @@ export default function App() {
               ))}
             </div>
             <div className="more">
-              <a href={GITHUB} target="_blank" rel="noreferrer" className="btn out plain"><FaGithub size={16} /> See all my code on GitHub</a>
+              <a href={GITHUB} target="_blank" rel="noreferrer" className="btn out"><FaGithub size={16} /> See all my code on GitHub</a>
             </div>
           </div>
         </section>
 
-        <section id="blog" className="sec" style={{ background: 'var(--mint2)' }}>
+        <section id="skills" className="sec">
           <div className="wrap">
-            <div className="title"><h2>Blog</h2><p>Short notes on AI, speech recognition and web development.</p></div>
-            <div className="cards3" style={{ marginTop: 0 }}>
-              {posts.map((p) => (
-                <article className="c3 post-card" key={p.title}>
-                  <small className="ptype">{p.tag} · {p.date} · {p.read} read</small>
-                  <h3>{p.title}</h3>
-                  <p>{p.excerpt}</p>
-                  <button className="rlink" onClick={() => setPost(p)}><BookOpen size={15} /> Read article <ArrowRight size={14} /></button>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="journey" className="sec">
-          <div className="wrap">
-            <div className="title"><h2>My journey so far</h2><p>Select a step to read more about my education and growth.</p></div>
-            <div className="jny">
-              <div className="jcard"><GraduationCap size={30} /><b>{cur.title}</b><span>{cur.date}</span></div>
-              <div className="jtext">
-                <span className="q" aria-hidden="true">“</span>
-                <h3>{cur.title}</h3>
-                <small>{cur.place}</small>
-                <p>{cur.text}</p>
-              </div>
-            </div>
-            <div className="thumbs" role="tablist">
-              {journey.map((x, i) => (
-                <button key={x.title} role="tab" aria-selected={i === j} aria-label={x.title} onClick={() => setJ(i)}>{x.short}</button>
-              ))}
-            </div>
+            {head('05 / Technology stack', 'Tools I work with', 'Tools I use and am learning.', filters(['All', ...Object.keys(stack)], tab, setTab))}
+            <ul className="stk">
+              {tools.map(([I, n, k]) => <li className="card" key={n}><I /><div><strong>{n}</strong><span>{k}</span></div></li>)}
+            </ul>
           </div>
         </section>
 
         {certificates.length > 0 && (
           <section className="sec">
             <div className="wrap">
-              <div className="title"><h2>Certificates</h2><p>Courses and achievements I have completed.</p></div>
-              <div className="cards3">
+              {head('Certificates', 'Certificates', 'Courses and achievements I have completed.')}
+              <div className="grid">
                 {certificates.map((c) => (
-                  <article className="c3" key={c.title}>
-                    <h3><span><Award size={18} style={{ verticalAlign: -3, color: 'var(--g)' }} /> {c.title}</span></h3>
-                    <p>{c.issuer}{c.year ? ` · ${c.year}` : ''}</p>
-                    {c.link && <a className="more" href={c.link} target="_blank" rel="noreferrer">View certificate</a>}
+                  <article className="card" key={c.title}>
+                    <h3><Award size={18} /> {c.title}</h3>
+                    <p>{c.issuer}{c.year ? `, ${c.year}` : ''}</p>
+                    {c.link && <a className="rlink" href={c.link} target="_blank" rel="noreferrer">View certificate</a>}
                   </article>
                 ))}
               </div>
@@ -341,29 +362,33 @@ export default function App() {
 
         <section id="contact" className="sec">
           <div className="wrap collab">
-            <div>
-              <h2>Let's work together</h2>
-              <p>Send a message about an internship, a project or a collaboration. I will reply as soon as I can.</p>
-              <ul className="reach">
-                <li><a href={`mailto:${EMAIL}`}><Mail size={18} /> {EMAIL}</a></li>
-                <li><a href={WHATSAPP} target="_blank" rel="noreferrer"><FaWhatsapp size={18} /> Chat on WhatsApp</a></li>
-                <li><span><MapPin size={18} /> Dharan, Nepal</span></li>
-              </ul>
+            <div className="card">
+              <small className="kicker">Direct channels</small>
+              <h3 className="ptitle">Reach me here</h3>
+              {[[Mail, EMAIL, 'Internships and projects', `mailto:${EMAIL}`], [FaWhatsapp, 'WhatsApp', 'Quick questions', WHATSAPP], [FaGithub, 'GitHub', 'Code and projects', GITHUB], [FaLinkedin, 'LinkedIn', 'Professional profile', LINKEDIN], [FaFacebook, 'Facebook', 'Social', FACEBOOK]].map(([I, t, d, href]) => (
+                <a className="chan" key={t} href={href} target="_blank" rel="noreferrer"><i><I size={16} /></i><span><b>{t}</b>{d}</span><ArrowUpRight size={15} /></a>
+              ))}
             </div>
-            <form className="form" onSubmit={send}>
+            <div className="card">
+              <small className="kicker">Send a message</small>
+              <h3 className="ptitle">Tell me about your project</h3>
+              <form className="form" onSubmit={send}>
               <label>Name<input name="name" placeholder="Your name" required /></label>
               <label>Email<input name="email" type="email" placeholder="you@email.com" required /></label>
               <label className="full">Subject<input name="subject" placeholder="What is this about?" required /></label>
               <label className="full">Message<textarea name="message" rows="4" placeholder="Tell me more" required /></label>
-              <button className="btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send message'} <span className="ar"><Send size={14} /></span></button>
+              <button className="btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send message'} <Send size={14} /></button>
               <p className="full fstatus" role="status" aria-live="polite">
                 {status === 'sent' && 'Thanks! Your message was sent.'}
                 {status === 'error' && `Something went wrong. Please email ${EMAIL} instead.`}
               </p>
             </form>
+            </div>
           </div>
         </section>
       </main>
+
+      <a className="float" href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><FaWhatsapp size={18} /> WhatsApp me</a>
 
       {post && <PostModal post={post} onClose={() => setPost(null)} />}
 
@@ -376,8 +401,14 @@ export default function App() {
       <footer>
         <div className="wrap fg">
           <div>
-            <a href="#home" className="logo">Mukesh</a>
+            <a href="#home" className="logo"><img src={logo} alt="" />Mukesh</a>
             <p>Computer engineering student at IOE Purwanchal Campus, Dharan. I build web applications, study AI and enjoy turning complex problems into simple interfaces.</p>
+            <div className="soc">
+              <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>
+              <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
+              <a href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
+              <a href={FACEBOOK} target="_blank" rel="noreferrer" aria-label="Facebook"><FaFacebook /></a>
+            </div>
           </div>
           <div>
             <h4>Explore</h4>
@@ -387,22 +418,12 @@ export default function App() {
             <h4>Focus</h4>
             <ul><li>Web development</li><li>AI & ML</li><li>Speech recognition</li><li>Software engineering</li></ul>
           </div>
-          <div>
-            <h4>Connect</h4>
-            <ul>
-              <li><a href={`mailto:${EMAIL}`}><Mail size={13} style={{ verticalAlign: -2 }} /> {EMAIL}</a></li>
-              <li><a href={WHATSAPP} target="_blank" rel="noreferrer"><FaWhatsapp size={13} style={{ verticalAlign: -2 }} /> Chat on WhatsApp</a></li>
-              <li><MapPin size={13} style={{ verticalAlign: -2 }} /> Dharan, Nepal</li>
-            </ul>
-            <div className="soc">
-              <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>
-              <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
-              <a href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
-              <a href={FACEBOOK} target="_blank" rel="noreferrer" aria-label="Facebook"><FaFacebook /></a>
-            </div>
+          <div className="card qr">
+            <img src={qr} alt="QR code for mukeshsah1.com.np" />
+            <p>Scan to visit <b>mukeshsah1.com.np</b></p>
           </div>
         </div>
-        <div className="copy">© {new Date().getFullYear()} Mukesh Kumar Sah. All rights reserved.</div>
+        <div className="copy">© {new Date().getFullYear()} Mukesh. All rights reserved. <a href="#home">Top <ArrowUp size={12} /></a></div>
       </footer>
     </>
   )
