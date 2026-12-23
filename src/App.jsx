@@ -8,7 +8,7 @@ import {
   FaHtml5, FaCss3Alt, FaJava, FaGitAlt,
 } from 'react-icons/fa'
 import { SiTypescript, SiJavascript, SiPostgresql, SiSupabase, SiCplusplus } from 'react-icons/si'
-import profileImage from './assets/portrait.webp'
+import profileImage from './assets/profile.webp'
 import logo from './assets/logo.svg'
 import resume from './assets/resume.pdf'
 import qr from './assets/qr.svg'
@@ -196,7 +196,7 @@ export default function App() {
       <div id="progress" aria-hidden="true" />
       <header className={`nav${scrolled ? ' scrolled' : ''}`}>
         <div className="wrap">
-          <a href="#home" className="logo"><img src={logo} alt="" /><span>Mukesh<small>Computer engineering</small></span></a>
+          <a href="#home" className="logo"><img src={logo} alt="" /><span>Mukesh<small>Computer Engineering Student</small></span></a>
           <nav className={open ? 'open' : ''}>
             {links.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
           </nav>
@@ -217,8 +217,8 @@ export default function App() {
         <div id="home" className="hero">
           <div className="wrap">
             <div>
-              <h1>Building web apps and <em>AI &amp; speech</em> projects.</h1>
-              <p className="lead">I'm Mukesh, a computer engineering student. I build responsive web applications and explore AI, with a focus on speech recognition for online exam proctoring.</p>
+              <h1>Building Web Apps and <em>AI &amp; Speech</em> Projects.</h1>
+              <p className="lead">I'm Mukesh Kumar Sah, a computer engineering student. I build responsive web applications and explore AI, with a focus on speech recognition for online exam proctoring.</p>
               <div className="cta">
                 <a href="#contact" className="btn">Get in touch <ArrowRight size={16} /></a>
                 <a href="#blog" className="btn out"><BookOpen size={16} /> Read my articles</a>
@@ -232,7 +232,7 @@ export default function App() {
                 <div className="bar"><h3>Get direct access</h3><span className="badge">Open to internships</span></div>
                 <div className="row"><i><Mail size={17} /></i><a href={`mailto:${EMAIL}`}>{EMAIL}</a>{copyBtn(EMAIL)}</div>
                 <div className="row"><i><FaWhatsapp size={17} /></i><a href={WHATSAPP} target="_blank" rel="noreferrer">+977 9828799438</a>{copyBtn('+977 9828799438')}</div>
-                <div className="row"><i><FaGithub size={17} /></i><a href={GITHUB} target="_blank" rel="noreferrer">github.com/mukeshsah18</a>{copyBtn(GITHUB)}</div>
+                <div className="row"><i><FaGithub size={17} /></i><a href={GITHUB} target="_blank" rel="noreferrer">GitHub Profile</a>{copyBtn(GITHUB)}</div>
                 <div className="row"><i><FaLinkedin size={17} /></i><a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn profile</a>{copyBtn(LINKEDIN)}</div>
                 <div className="row"><i><MapPin size={17} /></i><span>Dharan, Nepal</span></div>
               </aside>
@@ -373,16 +373,16 @@ export default function App() {
               <small className="kicker">Send a message</small>
               <h3 className="ptitle">Tell me about your project</h3>
               <form className="form" onSubmit={send}>
-              <label>Name<input name="name" placeholder="Your name" required /></label>
-              <label>Email<input name="email" type="email" placeholder="you@email.com" required /></label>
-              <label className="full">Subject<input name="subject" placeholder="What is this about?" required /></label>
-              <label className="full">Message<textarea name="message" rows="4" placeholder="Tell me more" required /></label>
-              <button className="btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send message'} <Send size={14} /></button>
-              <p className="full fstatus" role="status" aria-live="polite">
-                {status === 'sent' && 'Thanks! Your message was sent.'}
-                {status === 'error' && `Something went wrong. Please email ${EMAIL} instead.`}
-              </p>
-            </form>
+                <label>Name<input name="name" placeholder="Your name" required /></label>
+                <label>Email<input name="email" type="email" placeholder="you@email.com" required /></label>
+                <label className="full">Subject<input name="subject" placeholder="What is this about?" required /></label>
+                <label className="full">Message<textarea name="message" rows="4" placeholder="Tell me more" required /></label>
+                <button className="btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send message'} <Send size={14} /></button>
+                <p className="full fstatus" role="status" aria-live="polite">
+                  {status === 'sent' && 'Thanks! Your message was sent.'}
+                  {status === 'error' && `Something went wrong. Please email ${EMAIL} instead.`}
+                </p>
+              </form>
             </div>
           </div>
         </section>
